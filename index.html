@@ -1006,7 +1006,7 @@ const pcWide=window.matchMedia?.('(min-width: 900px)');
 if(pcWide&&document.getElementById('pcBrand')){
  const pcOpenSearch=()=>{view('neonSearch');focusSafe($('neonSearchInput'))};
  const pcLabel={home:'Главная',library:'Избранное',refCollection:'Коллекция',refResults:'Коллекция',neonPlaylists:'Плейлисты',discovery:'200 хитов',neonSearch:'Поиск',neonSettings:'Настройки',catalog:'Каталоги',sources:'Источники',report:'Отчёт'};
- const pcBrand=$('neonBrand').cloneNode(true);pcBrand.removeAttribute('id');pcBrand.onclick=()=>view('home');$('pcBrand').append(pcBrand);
+ const pcBrand=$('neonBrand').cloneNode(true);pcBrand.removeAttribute('id');pcBrand.innerHTML=pcBrand.innerHTML.replaceAll('makakLogoGradient','makakLogoGradientPc');pcBrand.onclick=()=>view('home');$('pcBrand').append(pcBrand);
  $('pcSearch').onclick=pcOpenSearch;$('pcSettings').onclick=()=>view('neonSettings');
  const pcObserver=new MutationObserver(()=>{
   $('pcCrumb').textContent=activeView==='library'&&$('statusFilter').value==='local'?'Скачанное':pcLabel[activeView]||'Музыка';
