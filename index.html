@@ -654,14 +654,14 @@ $('bulkFiles').onchange=async()=>{
  const input=$('bulkFiles'),files=Array.from(input.files||[]);
  input.value='';if(!files.length)return;
  $('bulkPick').disabled=true;
- const grouped=new Map(),skip=[];let added=0,errors=0;
+ const grouped=new Map(),skip=[];let added=0,errors=0,duplicates=0;
  const label=$('bulkResult'),details=$('bulkDetails');
  label.textContent='Сопоставляем '+files.length+' файлов…';details.replaceChildren();details.hidden=true;
  try{
   for(const f of files){const t=matchLocalName(f.name);if(!t||!f.size){skip.push(f.name+' — нет однозначного совпадения');continue;}if(!grouped.has(t.id))grouped.set(t.id,[]);grouped.get(t.id).push(f)}
   for(const [id,items] of grouped){
    const f=items[0],r=rec(id);
-   if(items.length>1){skip.push(items.map(v=>v.name).join(', ')+' — несколько файлов для одного трека');continue;}
+   if(items.length>1){duplicates+=items.length-1;skip.push(items.map(v=>v.name).join(', ')+' — несколько файлов для одного трека');continue;}
    if(r.binding?.kind==='local'){skip.push(f.name+' — локальный файл уже есть');continue;}
    try{
     await dbOp('readwrite',store=>store.put(f,id));
@@ -671,7 +671,7 @@ $('bulkFiles').onchange=async()=>{
    }catch{errors++;skip.push(f.name+' — не удалось сохранить файл');}
   }
  }finally{
-  label.textContent='Добавлено: '+added+' · Пропущено: '+(skip.length-errors)+' · Ошибок: '+errors+'.';
+  label.textContent='Добавлено: '+added+' · Пропущено: '+(skip.length+duplicates-errors)+' · Ошибок: '+errors+'.';
   for(const name of skip){const li=document.createElement('li');li.textContent=name;details.append(li)}
   details.hidden=!skip.length;
   $('bulkPick').disabled=false;render();
